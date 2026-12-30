@@ -142,6 +142,11 @@ class ArrayWordIndexTest {
 
     private fun compareCheap(simple: SimpleWordIndex, array: ArrayWordIndex, s: Int, a: Int) {
         assertArrayEquals("children", simple.children(s), array.children(a))
+        assertEquals("child count", simple.childCount(s), array.childCount(a))
+        for (edge in 0 until simple.childCount(s)) {
+            assertEquals("child label at $edge", simple.childLabel(s, edge), array.childLabel(a, edge))
+            assertEquals("child node at $edge", simple.childNode(s, edge), array.childNode(a, edge))
+        }
         assertArrayEquals("words", simple.words(s), array.words(a))
         assertEquals("bestBelow", simple.bestBelow(s), array.bestBelow(a), 0f)
         assertEquals("massBelow", simple.massBelow(s), array.massBelow(a), 1e-6f)
