@@ -19,6 +19,15 @@ interface WordIndex {
     /** Letters leading out of [node], ascending. */
     fun children(node: Int): CharArray
 
+    /** Number of child edges from [node]. */
+    fun childCount(node: Int): Int = children(node).size
+
+    /** The label of the [index]th child edge, in the same order as [children]. */
+    fun childLabel(node: Int, index: Int): Char = children(node)[index]
+
+    /** The node reached by the [index]th child edge, in the same order as [children]. */
+    fun childNode(node: Int, index: Int): Int = child(node, childLabel(node, index))
+
     /** Ids of the words whose key ends exactly at [node]. */
     fun words(node: Int): IntArray
 
@@ -43,6 +52,8 @@ class SimpleWordIndex(private val model: LanguageModel) : WordIndex {
         val words = ArrayList<Int>(0)
         var best = Float.NEGATIVE_INFINITY
         var mass = 0.0
+        var childLabels = CharArray(0)
+        var childNodes = IntArray(0)
     }
 
     private val nodes = arrayListOf(Node())
@@ -61,6 +72,8 @@ class SimpleWordIndex(private val model: LanguageModel) : WordIndex {
 
     private fun fill(n: Int) {
         val node = nodes[n]
+        node.childLabels = node.children.keys.toCharArray()
+        node.childNodes = node.children.values.toIntArray()
         for (id in node.words) {
             val p = model.unigramLogProb(id)
             node.best = max(node.best, p)
@@ -78,6 +91,12 @@ class SimpleWordIndex(private val model: LanguageModel) : WordIndex {
     override fun child(node: Int, c: Char): Int = nodes[node].children[c] ?: WordIndex.NONE
 
     override fun children(node: Int): CharArray = nodes[node].children.keys.toCharArray()
+
+    override fun childCount(node: Int): Int = nodes[node].childLabels.size
+
+    override fun childLabel(node: Int, index: Int): Char = nodes[node].childLabels[index]
+
+    override fun childNode(node: Int, index: Int): Int = nodes[node].childNodes[index]
 
     override fun words(node: Int): IntArray = nodes[node].words.toIntArray()
 
