@@ -144,8 +144,11 @@ class ArrayWordIndexTest {
         assertArrayEquals("children", simple.children(s), array.children(a))
         assertEquals("child count", simple.childCount(s), array.childCount(a))
         for (edge in 0 until simple.childCount(s)) {
-            assertEquals("child label at $edge", simple.childLabel(s, edge), array.childLabel(a, edge))
-            assertEquals("child node at $edge", simple.childNode(s, edge), array.childNode(a, edge))
+            val simpleLabel = simple.childLabel(s, edge)
+            val arrayLabel = array.childLabel(a, edge)
+            assertEquals("child label at $edge", simpleLabel, arrayLabel)
+            assertEquals("simple child node at $edge", simple.child(s, simpleLabel), simple.childNode(s, edge))
+            assertEquals("array child node at $edge", array.child(a, arrayLabel), array.childNode(a, edge))
         }
         assertArrayEquals("words", simple.words(s), array.words(a))
         assertEquals("bestBelow", simple.bestBelow(s), array.bestBelow(a), 0f)
