@@ -141,3 +141,45 @@ for the WLM has SHA-256
 `00e8f4618f4eadc799a55956af237ed70fdcbd7163151c81711971d71ef40302`.
 That export was unavailable locally, so its exact row overlap remains
 unverified. [Tatoeba English export listing](https://downloads.tatoeba.org/exports/per_language/eng/)
+
+## Rare-word coverage audit
+
+Two independently authored, frozen fixtures probe rare-word coverage. They are
+not training inputs: `rare-validation.tsv` has 24 ordinary rare nouns and
+`rare-test.tsv` has 24 rarer or more specialized terms. The same harness and
+model artifacts above score both the one-word ablation and the two-word model.
+The fixture hashes and target counts below are the identities for these runs.
+
+| Fixture | Word-list target coverage | WLM target coverage | Word-list top 3 | WLM one-word top 3 | WLM two-word top 3 |
+| --- | --- | --- | --- | --- | --- |
+| Validation, 24 prompts | 20/24 | 18/24 | 0/24 | 0/24 | 0/24 |
+| Test, 24 prompts | 5/24 | 6/24 | 0/24 | 0/24 | 0/24 |
+
+Every in-vocabulary reference was also missed: 18/18 in validation and 6/6
+in test for the WLM. That makes these failures a candidate-ranking limitation
+as well as an OOV limitation. The broader all-boundaries diagnostics were
+21.5% top 3 for the two-word model on validation and 14.1% on test; those
+positions are correlated and mostly score ordinary words, so they do not
+change the designated rare-target result.
+
+The shipped model has 42,001 vocabulary entries including `<s>`; the training
+recipe caps ordinary words at 42,000 before model compilation. The missing
+references are demonstrably out of vocabulary, but the unavailable historical
+training archive prevents distinguishing words absent from the source from
+words removed by the cap. The keyboard's larger word list does not fix next-word
+ranking: it covered 25/48 of these targets and still placed none in its top 3.
+
+The bounded candidate comparison was the existing one-word context ablation.
+It did not recover rare targets, so the two-word scorer remains unchanged. No
+new corpus was trained because the pinned historical Tatoeba archive is absent;
+using the current different export would not produce a controlled candidate.
+The synthetic fixtures are original prompts, not claimed as a representative
+typing corpus.
+
+| Input | SHA-256 |
+| --- | --- |
+| Rare validation TSV | `06b44786078ee0f5c6964f5ad76d6ed66ed7cd6620bfbbe812fe3b4643160cbb` |
+| Rare test TSV | `03c82cec676be80fb7987d88c7d8dd2f3f60413c5bca5267857f5bbf7033dd96` |
+| WLM file | `11190c9ed38ba439a3fa32ea7e2c85300915c5f2ccff3cbcfe6255f9935f62a7` |
+| Base dictionary | `eb0599baaf01b1b58340ea8dcd4ed189c6264b44673164fea0e498228445163c` |
+| Dictionary additions | `31aea8bc1eb7143ddae700874b3adb5b776a916a634b02ed1fff0fb7676b12d8` |
