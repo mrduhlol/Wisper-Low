@@ -158,6 +158,12 @@ class ArrayWordIndex(private val model: LanguageModel) : WordIndex {
 
     override fun children(node: Int): CharArray = labels.copyOfRange(childStart[node], childEnd[node])
 
+    override fun childCount(node: Int): Int = childEnd[node] - childStart[node]
+
+    override fun childLabel(node: Int, index: Int): Char = labels[childStart[node] + index]
+
+    override fun childNode(node: Int, index: Int): Int = childIds[childStart[node] + index]
+
     override fun words(node: Int): IntArray = wordIds.copyOfRange(wordStart[node], wordEnd[node])
 
     override fun bestBelow(node: Int): Float = best[node]
