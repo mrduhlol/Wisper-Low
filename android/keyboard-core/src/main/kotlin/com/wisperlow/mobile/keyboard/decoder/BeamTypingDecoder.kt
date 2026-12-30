@@ -131,8 +131,9 @@ class BeamTypingDecoder(
             val edits = cur.edits[t]
             if (edits < maxEdits) {
                 val node = cur.node[t]
-                for (c in index.children(node)) {
-                    val child = index.child(node, c)
+                for (edge in 0 until index.childCount(node)) {
+                    val c = index.childLabel(node, edge)
+                    val child = index.childNode(node, edge)
                     val penalty = if (c == cur.prev[t]) params.doubledOmissionPenalty else params.omissionPenalty
                     // Skipping the word's first letter is its own rare kind of slip.
                     val extra = if (position == 0) params.firstLetterPenalty else 0f
@@ -163,11 +164,12 @@ class BeamTypingDecoder(
         val typed = typedChar[position]
         val next = frontiers[position + 1]
         val nextSlots = slots[position + 1]
-        for (c in index.children(node)) {
+        for (edge in 0 until index.childCount(node)) {
+            val c = index.childLabel(node, edge)
             val delta = delta(deltas, position, c, typed)
             val changed = cur.changed[t] || c != typed
             val first = if (position == 0 && c != typed) params.firstLetterPenalty else 0f
-            add(next, nextSlots, index.child(node, c), edits, score + delta + first, spatialScore + delta, changed, c, cur.depth[t] + 1)
+            add(next, nextSlots, index.childNode(node, edge), edits, score + delta + first, spatialScore + delta, changed, c, cur.depth[t] + 1)
         }
         if (edits >= maxEdits) return
         val doubled = position > 0 && typed == typedChar[position - 1]
@@ -177,17 +179,19 @@ class BeamTypingDecoder(
         val swapped = frontiers[position + 2]
         val swappedSlots = slots[position + 2]
         val other = typedChar[position + 1]
-        for (c in index.children(node)) {
+        for (edge in 0 until index.childCount(node)) {
+            val c = index.childLabel(node, edge)
             val dc = delta(deltas, position + 1, c, other)
             if (dc < params.transpositionCutoff) continue
-            val mid = index.child(node, c)
-            for (d in index.children(mid)) {
+            val mid = index.childNode(node, edge)
+            for (innerEdge in 0 until index.childCount(mid)) {
+                val d = index.childLabel(mid, innerEdge)
                 val dd = delta(deltas, position, d, typed)
                 if (dd < params.transpositionCutoff) continue
                 val changed = cur.changed[t] || c != other || d != typed
                 val first = if (position == 0 && c != typed) params.firstLetterPenalty else 0f
                 val cost = score + dc + dd + params.transpositionPenalty + first
-                add(swapped, swappedSlots, index.child(mid, d), edits + 1, cost, spatialScore + dc + dd, changed, d, cur.depth[t] + 2)
+                add(swapped, swappedSlots, index.childNode(mid, innerEdge), edits + 1, cost, spatialScore + dc + dd, changed, d, cur.depth[t] + 2)
             }
         }
     }
