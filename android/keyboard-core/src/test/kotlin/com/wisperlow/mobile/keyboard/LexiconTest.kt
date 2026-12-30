@@ -242,4 +242,31 @@ class LexiconTest {
         assertEquals(listOf("skrrt"), copy.predict("the"))
         assertTrue(copy.isLearned("skrrt"))
     }
+
+    @Test
+    fun `later saves replace a previously saved dictionary`() {
+        val directory = java.nio.file.Files.createTempDirectory("learned-test").toFile()
+        val file = File(directory, "learned.tsv")
+        try {
+            val lexicon = Lexicon(listOf("the" to 1000L))
+            lexicon.learnFix("wsp", "wassup")
+            lexicon.learn("skrrt", "the")
+            LearnedFile.write(file, lexicon.exportLearned())
+            assertEquals(lexicon.exportLearned(), LearnedFile.read(file))
+
+            lexicon.trust("wsp")
+            lexicon.forget("skrrt")
+            lexicon.learn("neologism", "the")
+            LearnedFile.write(file, lexicon.exportLearned())
+
+            val restored = Lexicon(listOf("the" to 1000L))
+            restored.importLearned(requireNotNull(LearnedFile.read(file)))
+            assertNull(restored.suggest("wsp").autoCorrect)
+            assertEquals(listOf("neologism"), restored.predict("the"))
+            assertTrue(!restored.isLearned("skrrt"))
+        } finally {
+            file.delete()
+            directory.delete()
+        }
+    }
 }

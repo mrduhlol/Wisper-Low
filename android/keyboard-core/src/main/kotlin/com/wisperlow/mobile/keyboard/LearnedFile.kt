@@ -1,6 +1,9 @@
 package com.wisperlow.mobile.keyboard
 
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption.ATOMIC_MOVE
+import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 
 /** The learned-words file: one tab-separated line per word (w), word pair (p) or taught fix (f). */
 object LearnedFile {
@@ -24,14 +27,19 @@ object LearnedFile {
 
     /** Writes to a temporary file first, so a crash mid-save never loses what was learned. */
     fun write(target: File, data: Lexicon.LearnedData) {
-        target.parentFile?.mkdirs()
-        val temp = File(target.parentFile, "${target.name}.tmp")
-        temp.bufferedWriter().use { out ->
-            data.words.forEach { (w, c) -> out.write("w\t$w\t$c\n") }
-            data.fixes.forEach { (typed, fix, c) -> out.write("f\t$typed\t$fix\t$c\n") }
-            // Keep the most used pairs so the file stays small.
-            data.pairs.sortedByDescending { it.third }.take(MAX_SAVED_PAIRS).forEach { (a, b, c) -> out.write("p\t$a\t$b\t$c\n") }
+        val destination = target.absoluteFile.toPath()
+        Files.createDirectories(destination.parent)
+        val temp = Files.createTempFile(destination.parent, "learned-", ".tmp").toFile()
+        try {
+            temp.bufferedWriter().use { out ->
+                data.words.forEach { (w, c) -> out.write("w\t$w\t$c\n") }
+                data.fixes.forEach { (typed, fix, c) -> out.write("f\t$typed\t$fix\t$c\n") }
+                // Keep the most used pairs so the file stays small.
+                data.pairs.sortedByDescending { it.third }.take(MAX_SAVED_PAIRS).forEach { (a, b, c) -> out.write("p\t$a\t$b\t$c\n") }
+            }
+            Files.move(temp.toPath(), destination, ATOMIC_MOVE, REPLACE_EXISTING)
+        } finally {
+            temp.delete()
         }
-        if (!temp.renameTo(target)) temp.delete()
     }
 }
