@@ -245,15 +245,49 @@ class BeamTypingDecoder(
     private fun prune(frontier: State, scratch: State, limit: Int) {
         val n = frontier.size
         if (n <= limit) return
-        val packed = LongArray(n)
+        if (limit <= 0) {
+            frontier.size = 0
+            return
+        }
+        // Only the best `limit` states survive. Keep them in a bounded min-heap instead of
+        // sorting every state at this position; sorting the small retained heap restores the
+        // exact order used by the former full sort, including ties by original slot.
+        val packed = LongArray(limit)
         for (t in 0 until n) {
             val rank = frontier.score[t] + params.lmWeight * index.bestBelow(frontier.node[t])
-            packed[t] = (sortKey(rank).toLong() shl 32) or (t.toLong() and 0xffffffffL)
+            val value = (sortKey(rank).toLong() shl 32) or (t.toLong() and 0xffffffffL)
+            if (t < limit) {
+                var at = t
+                packed[at] = value
+                while (at > 0) {
+                    val parent = (at - 1) ushr 1
+                    if (packed[parent] <= packed[at]) break
+                    val tmp = packed[parent]
+                    packed[parent] = packed[at]
+                    packed[at] = tmp
+                    at = parent
+                }
+            } else if (value > packed[0]) {
+                packed[0] = value
+                var at = 0
+                while (true) {
+                    val left = 2 * at + 1
+                    if (left >= limit) break
+                    val right = left + 1
+                    var smaller = left
+                    if (right < limit && packed[right] < packed[left]) smaller = right
+                    if (packed[at] <= packed[smaller]) break
+                    val tmp = packed[at]
+                    packed[at] = packed[smaller]
+                    packed[smaller] = tmp
+                    at = smaller
+                }
+            }
         }
         Arrays.sort(packed)
         scratch.clear()
-        for (t in n - limit until n) {
-            val at = packed[t].toInt()
+        for (selected in packed) {
+            val at = selected.toInt()
             scratch.add(frontier.node[at], frontier.edits[at], frontier.score[at], frontier.spatial[at], frontier.changed[at], frontier.prev[at], frontier.depth[at])
         }
         System.arraycopy(scratch.node, 0, frontier.node, 0, limit)
