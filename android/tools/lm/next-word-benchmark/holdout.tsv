@@ -1,0 +1,97 @@
+# Original synthetic next-word fixtures. Columns are slice, text before target, and one expected next word.
+texting	Could you leave the spare key under the	mat
+texting	I'm running late but I'll be there in ten	minutes
+texting	When you get a chance just send me the	address
+texting	If you're still at the grocery store grab some	milk
+texting	That works for me I'll see you on	Friday
+texting	I put the leftovers in the blue container in the	fridge
+texting	Let me know when you're on your way	home
+texting	The bus was packed so I walked the rest of the	way
+texting	I'm about to board so we can talk when I	land
+texting	I can pick you up after my morning	meeting
+texting	We may have to reschedule if it keeps	raining
+texting	My phone's on silent so please send a	text
+texting	I'll split the bill with you when I get	paid
+texting	Do you still have my green water	bottle
+texting	There's enough soup for two if you want to come	over
+texting	I left your package next to the front	door
+texting	I'm in the middle of something can we talk	later
+texting	Bring a sweater because it gets cold at	night
+texting	Could you remind me to take the bins	out
+texting	You don't need to wait for me go	ahead
+texting	If the line is too long we'll try somewhere	else
+texting	We can share a ride to the train	station
+texting	I'll bring my own mug and get there a little	early
+texting	Glad you made it back in one	piece
+queries	How do I turn off automatic software	updates
+queries	Where can I find the nearest public	library
+queries	What is the best way to remove a coffee	stain
+queries	How long does it take for lentils to	cook
+queries	How can I tell if my laptop battery needs	replacing
+queries	Where do I put the sender's address on an	envelope
+queries	Can you find a recipe for dairy free banana	bread
+queries	How do I add page numbers to a word	document
+queries	What should I do if the washing machine won't	drain
+queries	What is the fastest route from here to the	airport
+queries	How many grams are in one metric	ton
+queries	Can you show me how to calculate compound	interest
+queries	Why does my walking route avoid the foot	bridge
+queries	How often should I water an indoor jade	plant
+queries	Find paint colors that go well with a gray	sofa
+queries	What time does the last ferry leave the	harbor
+queries	How can I get phone photos onto a flash	drive
+queries	How do I remove duplicate rows from this	spreadsheet
+queries	Is there a keyboard shortcut for opening a new	tab
+queries	Look up the average temperature in Lisbon in	April
+queries	How do I connect a wireless printer to my home	network
+queries	What's the difference between a debit card and a credit	card
+queries	Can you suggest some stretches for tight calf	muscles
+queries	Where can I get my bicycle tire	fixed
+rare	The museum volunteer asked me to compare samples of	obsidian
+rare	The pop of color in the stained glass was	vermilion
+rare	The tiny hallway window opens like a	casement
+rare	Their tiny telescope could just about make out the	nebula
+rare	The field guide explains how to spot edible	morels
+rare	I used a straightedge to sketch the sundial's	gnomon
+rare	We found the old diary tucked inside an oak	armoire
+rare	Our bike route loops around a marshy	estuary
+rare	The tailor stitched a narrow strip of	organza
+rare	The hiker scrambled up the loose	scree
+rare	She decided to paint the shutters	chartreuse
+rare	The librarian told us how to read a medieval	palimpsest
+rare	The baker let us try a spoonful of	tahini
+rare	They found a colony of tiny pink	anemones
+rare	His note turned out to be written in	shorthand
+rare	The small pond is hidden behind a stand of	tamaracks
+rare	A strip of wax keeps moisture out of the	mortise
+rare	The winter sky looked like dark blue	lapis
+rare	We topped the roasted beets with fresh	marjoram
+rare	They finally located the pond's elusive	axolotl
+rare	The artifact shipment is addressed to Captain	Neralyn
+rare	The proof of delivery needs a signature from	Velcora
+rare	The label on the second envelope says	Jorvessa
+rare	We agreed to call the imaginary moon	Orevani
+context	Let's take the kids to a swimming	pool
+context	The car finally entered the car	wash
+context	Dad set the dishes out on the dining	table
+context	We left the spare towels in the linen	closet
+context	Our dog carried a soggy tennis	ball
+context	The teacher handed me a fresh tennis	racket
+context	I used my last stamp on a plain white	envelope
+context	She scribbled her name on the white	board
+context	When the shops shut we headed to a coffee	shop
+context	The grinder rattled as I poured in the coffee	beans
+context	The signal was lost after we went under the railway	bridge
+context	My luggage got stuck at the railway	station
+context	The kids built a miniature brick	wall
+context	The toy car fell onto the brick	floor
+context	He said we'd need to borrow a fishing	rod
+context	I'll put everything else in the fishing	boat
+context	I fitted the lamp with a brighter light	bulb
+context	There is water dripping next to the light	switch
+context	My code can't open the empty text	file
+context	They sent over a late night text	message
+context	We had to walk back to get my house	keys
+context	They invited us over for a house	party
+context	They won't send the corrected order until next	week
+context	We repeated the blood test the next	day
