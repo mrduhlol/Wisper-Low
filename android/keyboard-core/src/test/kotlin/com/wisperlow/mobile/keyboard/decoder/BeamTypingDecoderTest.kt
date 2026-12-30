@@ -218,7 +218,9 @@ class BeamTypingDecoderTest {
         repeat(2) { decoder.decode(input, intArrayOf(), 12) }
         val start = System.nanoTime()
         repeat(runs) { decoder.decode(input, intArrayOf(), 12) }
-        return (System.nanoTime() - start) / runs / 1_000_000.0
+        val average = (System.nanoTime() - start) / runs / 1_000_000.0
+        println("Decode ${words.size} words: $average ms average")
+        return average
     }
 
     /** A unigram model with a couple of context boosts: just enough to prove context can rerank. */    private class BoostedModel(
