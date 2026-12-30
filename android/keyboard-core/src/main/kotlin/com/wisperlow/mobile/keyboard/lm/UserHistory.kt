@@ -1,6 +1,9 @@
 package com.wisperlow.mobile.keyboard.lm
 
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption.ATOMIC_MOVE
+import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.text.Normalizer
 import kotlin.math.pow
 
@@ -126,17 +129,21 @@ class UserHistory(private val clock: () -> Long = System::currentTimeMillis) {
     fun write(file: File) {
         synchronized(lock) {
             decay()
-            file.parentFile?.mkdirs()
-            // A temp file first, so a crash mid-save never loses what was learned.
-            val temp = File(file.parentFile, "${file.name}.tmp")
-            temp.bufferedWriter().use { out ->
-                out.write("t\t$lastUpdate\n")
-                for (word in words.values) out.write("w\t${word.surface}\t${word.count}\n")
-                for ((prevKey, head) in pairs) {
-                    for ((nextKey, link) in head.links) out.write("p\t$prevKey\t$nextKey\t${link.count}\n")
+            val destination = file.absoluteFile.toPath()
+            Files.createDirectories(destination.parent)
+            val temp = Files.createTempFile(destination.parent, "history-", ".tmp")
+            try {
+                temp.toFile().bufferedWriter().use { out ->
+                    out.write("t\t$lastUpdate\n")
+                    for (word in words.values) out.write("w\t${word.surface}\t${word.count}\n")
+                    for ((prevKey, head) in pairs) {
+                        for ((nextKey, link) in head.links) out.write("p\t$prevKey\t$nextKey\t${link.count}\n")
+                    }
                 }
+                Files.move(temp, destination, ATOMIC_MOVE, REPLACE_EXISTING)
+            } finally {
+                Files.deleteIfExists(temp)
             }
-            if (!temp.renameTo(file)) temp.delete()
         }
     }
 
